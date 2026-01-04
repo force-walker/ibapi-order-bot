@@ -1,0 +1,28 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ===== Virtual Environments =====
+.venv/
+venv/
+ENV/
+
+# ===== Build / Packaging =====
+build/
+dist/
+*.egg-info/
+
+# ===== dotenv =====
+.env
+!.env.example
+
+# ===== OS / Editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ===== Logs =====
+*.log

@@ -1,0 +1,3 @@
+symbol,date,side,limit,profit_take,note
+TESTA,2025-01-03,BUY,10.50,11.20,example only
+SAMPLEB,2025-01-03,BUY,25.00,26.50,example only

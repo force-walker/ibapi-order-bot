@@ -1,0 +1,58 @@
+﻿    def place_exit_oco_tp_sl(self, *, contract, qty: int, tp_price: float, sl_price: float | None, tif: str = "DAY"):
+        """
+        Generic exit order placement:
+        - TP: SELL LIMIT
+        - SL: SELL STOP (optional)
+        - If SL exists: place as OCO (same ocaGroup)
+        """
+        if qty <= 0:
+            return None
+
+        import time
+        from ibapi.order import Order
+
+        def _new_oca_group(prefix: str = "EXIT") -> str:
+            return f"{prefix}_{int(time.time() * 1000)}"
+
+        def _sell_limit(qty_: int, price_: float, tif_: str, oca_group: str | None) -> Order:
+            o = Order()
+            o.action = "SELL"
+            o.orderType = "LMT"
+            o.totalQuantity = int(qty_)
+            o.lmtPrice = float(price_)
+            o.tif = tif_
+            if oca_group:
+                o.ocaGroup = oca_group
+                o.ocaType = 1
+            return o
+
+        def _sell_stop(qty_: int, stop_price_: float, tif_: str, oca_group: str | None) -> Order:
+            o = Order()
+            o.action = "SELL"
+            o.orderType = "STP"
+            o.totalQuantity = int(qty_)
+            o.auxPrice = float(stop_price_)
+            o.tif = tif_
+            if oca_group:
+                o.ocaGroup = oca_group
+                o.ocaType = 1
+            return o
+
+        # TP only
+        if sl_price is None:
+            tp_id = self._next_order_id()
+            tp = _sell_limit(qty, tp_price, tif, None)
+            self._app.placeOrder(tp_id, contract, tp)
+            return (tp_id,)
+
+        # TP + SL as OCO
+        oca = _new_oca_group("EXIT")
+        tp_id = self._next_order_id()
+        sl_id = self._next_order_id()
+
+        tp = _sell_limit(qty, tp_price, tif, oca)
+        sl = _sell_stop(qty, sl_price, tif, oca)
+
+        self._app.placeOrder(tp_id, contract, tp)
+        self._app.placeOrder(sl_id, contract, sl)
+        return (tp_id, sl_id)
